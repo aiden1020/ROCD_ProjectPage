@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annotation-Grounded Evaluation of Self-Generated Text Effects in Closed-Loop Streaming Video LLMs</title><meta name="description" content="Evaluating retained self-generated text in streaming video LLMs, and improving current-step recognition with Retained-Output Contrastive Decoding."><link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="styles.css"></head>
+<body><main><section class="hero"><h1>Annotation-Grounded Evaluation of Self-Generated Text Effects in Closed-Loop Streaming Video LLMs</h1>
+<div class="paper-authors" aria-label="Authors"><span>Tsz-To Wong<sup>1</sup></span><span>Tao-Ting Chen<sup>1</sup></span><span>Shyang-En Weng<sup>1</sup></span><span>Wen-Wei Tang<sup>1</sup></span><span>Hong-Han Shuai<sup>1</sup></span><span>Ching-Chun Huang<sup>1</sup></span></div>
+<p class="paper-affiliation"><sup>1</sup>National Yang Ming Chiao Tung University</p>
+<div class="resource-links">
+<!-- Replace each button with an anchor and the arXiv/GitHub URL when available. -->
+<button class="resource-button" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5M8 12h8M8 16h6"/></svg><span class="resource-label">Paper</span><span class="resource-status">(coming soon)</span></button>
+<button class="resource-button" type="button" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.08c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.39-1.22.71-1.5-2.49-.28-5.1-1.24-5.1-5.54 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3.01 0 4.31-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span class="resource-label">GitHub</span><span class="resource-status">(coming soon)</span></button>
+</div></section>
+
+<figure class="demo" id="demo"><video width="1920" height="1080" controls playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="Demo comparing base streaming narration with ROCD"><source src="rocd_demo.mp4" type="video/mp4">Your browser does not support embedded video. <a href="rocd_demo.mp4">Download the demo.</a></video><figcaption>The video moves to arranging wires. ROCD follows the new step while the base model keeps describing stripping.</figcaption>
+</figure>
+<section id="abstract" class="abstract"><h2>Abstract</h2><p>Streaming video LLMs can retain earlier generated text in the running context, allowing previous outputs to influence responses to new visual evidence. Existing evaluations do not isolate this dependence: supplied-history settings omit self-generated context, while end-to-end streaming scores combine visual processing with retained-output effects. </p><p>We introduce an annotation-grounded protocol for evaluating closed-loop generation against human-annotated step timelines. In-loop probing reads current-step predictions at annotated times and restores the pre-query state before generation resumes. Narration judging evaluates emitted narration against the same timeline. Controlled comparisons on COIN show that retained narration can weaken current-step recognition and updating after step transitions; matched-token comparisons with human speech transcripts show that text amount alone does not explain the recognition differences. </p><p>Guided by these findings, we introduce Retained-Output Contrastive Decoding (ROCD), a training-free method that contrasts predictions with and without direct access to retained outputs and caps token weights when that access raises their probabilities. Across three streaming video LLMs, ROCD improves Top-1 annotated-step probe accuracy by 5.0–10.2 percentage points and strengthens post-transition probe updating. Narration judging separately shows preferred-direction mean changes across all five criteria.</p></section>
+
+<section id="protocol"><h2>Protocol</h2>
+<figure><div class="figure-image"><img src="assets/protocol.png" width="2800" height="1799" decoding="async" alt="Protocol overview showing how retained self-generated narration affects closed-loop streaming and how probing and narration judging evaluate it." loading="lazy"></div><figcaption><strong>Figure 1. Protocol overview.</strong> Earlier narration becomes part of the model’s context and can influence its response to new video evidence. In-loop probes measure which step the model recognizes now; narration judging checks what it says against the annotated timeline. Probing restores the prior state before generation resumes.</figcaption>
+</figure></section>
+
+<section id="method"><h2>Method</h2>
+<figure><div class="figure-image"><img src="assets/method.png" width="1984" height="1032" decoding="async" alt="ROCD compares closed-loop predictions with a retained-output-excluded view, capping tokens reinforced by earlier narration." loading="lazy"></div><figcaption><strong>Figure 4. ROCD overview.</strong> Retained-Output Contrastive Decoding limits reinforcement from earlier narration. It compares predictions with and without direct access to retained outputs, caps tokens boosted by that access, and preserves the immediate speak-or-silence probability. In this example, the narration follows the battery replacement instead of continuing to describe the cover.</figcaption>
+</figure></section>
+
+<section id="transitions"><h2>Following step transitions</h2>
+<figure><div class="figure-image"><img src="assets/transition.png" width="2800" height="845" decoding="async" alt="Transition-aligned new-step probability for StreamingVLM, LiveCC and Proact-VL, comparing base decoding with ROCD." loading="lazy"></div><figcaption><strong>Figure 3. Stronger updates after step transitions.</strong> When a new annotated step begins, ROCD strengthens the rise in probability assigned to that step across all three models. Green denotes ROCD; red denotes each model’s original decoding.</figcaption>
+</figure></section>
+
+<section id="results"><h2>Results</h2><div class="results-grid">
+<figure><div class="table-scroll" tabindex="0" role="region" aria-label="Table 2. In-loop probing"><table>
+<thead><tr><th scope="col">Model</th><th scope="col">Top-1 ↑</th><th scope="col">P(step) ↑</th></tr>
+</thead>
+<tbody><tr><th scope="row">StreamingVLM</th><td>40.5</td><td>36.4</td></tr>
+<tr><th scope="row" aria-label="StreamingVLM + VCD"><span class="variant-label">+ VCD</span></th><td>43.5</td><td>39.6</td></tr>
+<tr class="group-end"><th scope="row" aria-label="StreamingVLM + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>50.7</strong></td><td><strong>43.0</strong></td></tr>
+<tr class="group-start"><th scope="row">LiveCC</th><td>38.3</td><td>36.8</td></tr>
+<tr><th scope="row" aria-label="LiveCC + VCD"><span class="variant-label">+ VCD</span></th><td>40.8</td><td>39.2</td></tr>
+<tr class="group-end"><th scope="row" aria-label="LiveCC + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>46.4</strong></td><td><strong>42.0</strong></td></tr>
+<tr class="group-start"><th scope="row">Proact-VL</th><td>49.6</td><td>43.4</td></tr>
+<tr><th scope="row" aria-label="Proact-VL + VCD"><span class="variant-label">+ VCD</span></th><td>50.5</td><td>47.9</td></tr>
+<tr class="group-end"><th scope="row" aria-label="Proact-VL + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>54.6</strong></td><td><strong>49.1</strong></td></tr>
+</tbody></table></div><figcaption><strong>Table 2. In-loop probing on COIN.</strong> ROCD improves current-step recognition across all evaluated models, increasing both prediction accuracy and the probability assigned to the annotated step.</figcaption>
+</figure>
+<figure><div class="table-scroll" tabindex="0" role="region" aria-label="Table 3. Narration judging"><table>
+<thead><tr><th scope="col">Model</th><th scope="col">Misalign. ↓</th><th scope="col">Drift ↓</th><th scope="col">Degen. ↓</th><th scope="col">Cover. ↑</th><th scope="col">Coher. ↑</th></tr>
+</thead>
+<tbody><tr><th scope="row">StreamingVLM</th><td>1.86</td><td>1.67</td><td>0.11</td><td>1.43</td><td>1.90</td></tr>
+<tr><th scope="row" aria-label="StreamingVLM + VCD"><span class="variant-label">+ VCD</span></th><td>1.80</td><td>1.62</td><td>0.24</td><td>1.50</td><td><strong>1.96</strong></td></tr>
+<tr class="group-end"><th scope="row" aria-label="StreamingVLM + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>1.40</strong></td><td><strong>1.26</strong></td><td><strong>0.03</strong></td><td><strong>1.72</strong></td><td>1.94</td></tr>
+<tr class="group-start"><th scope="row">LiveCC</th><td>2.26</td><td>2.01</td><td>1.43</td><td>1.39</td><td>1.46</td></tr>
+<tr><th scope="row" aria-label="LiveCC + VCD"><span class="variant-label">+ VCD</span></th><td>1.50</td><td>1.46</td><td>0.96</td><td>1.72</td><td><strong>1.66</strong></td></tr>
+<tr class="group-end"><th scope="row" aria-label="LiveCC + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>1.14</strong></td><td><strong>1.11</strong></td><td><strong>0.67</strong></td><td><strong>1.79</strong></td><td>1.62</td></tr>
+<tr class="group-start"><th scope="row">Proact-VL</th><td>2.16</td><td>1.58</td><td>1.52</td><td>1.12</td><td>1.34</td></tr>
+<tr><th scope="row" aria-label="Proact-VL + VCD"><span class="variant-label">+ VCD</span></th><td>1.81</td><td>1.45</td><td>1.44</td><td>1.41</td><td>1.38</td></tr>
+<tr class="group-end"><th scope="row" aria-label="Proact-VL + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>1.37</strong></td><td><strong>1.07</strong></td><td><strong>0.82</strong></td><td><strong>1.65</strong></td><td><strong>1.59</strong></td></tr>
+</tbody></table></div><figcaption><strong>Table 3. Narration judging against the annotated timeline.</strong> ROCD reduces misalignment, drift, and degeneration while improving coverage and coherence over each model’s base decoding. VCD has slightly higher coherence on StreamingVLM and LiveCC. Arrows indicate the preferred direction.</figcaption>
+</figure></div></section>
+
+<section id="ovo"><h2>External Validation on OVO-Bench</h2><p class="section-intro">Can the model answer questions while continuously narrating? We adapt OVO-Bench to closed-loop generation, asking about current visual information, past events, and future events in the presence of retained narration.</p>
+<figure><div class="table-scroll" tabindex="0" role="region" aria-label="Table 5. OVO-Bench closed-loop question-answering accuracy"><table>
+<thead><tr class="mode-groups"><th></th><th colspan="7">Real-time</th><th colspan="4">Backward</th><th colspan="4">Forward</th></tr>
+<tr><th scope="col">Model</th><th scope="col">OCR</th><th scope="col">ACR</th><th scope="col">ATR</th><th scope="col">STU</th><th scope="col">FPD</th><th scope="col">OJR</th><th scope="col">Avg.</th><th scope="col">EPM</th><th scope="col">ASI</th><th scope="col">HLD</th><th scope="col">Avg.</th><th scope="col">REC</th><th scope="col">SSR</th><th scope="col">CRR</th><th scope="col">Avg.</th></tr>
+</thead>
+<tbody><tr><th scope="row">StreamingVLM</th><td>86.5</td><td><strong>63.3</strong></td><td>68.1</td><td>46.6</td><td>70.3</td><td><strong>74.5</strong></td><td>68.2</td><td><strong>51.2</strong></td><td><strong>56.2</strong></td><td>17.7</td><td><strong>41.7</strong></td><td>18.3</td><td>37.4</td><td><strong>42.5</strong></td><td>32.7</td></tr>
+<tr class="group-end"><th scope="row" aria-label="StreamingVLM + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>87.8</strong></td><td>60.6</td><td><strong>71.6</strong></td><td><strong>48.9</strong></td><td><strong>80.2</strong></td><td>71.2</td><td><strong>70.0</strong></td><td>49.5</td><td>54.8</td><td><strong>19.9</strong></td><td>41.4</td><td><strong>21.8</strong></td><td><strong>41.2</strong></td><td>40.0</td><td><strong>34.3</strong></td></tr>
+<tr class="group-start"><th scope="row">LiveCC</th><td>78.9</td><td><strong>49.4</strong></td><td>64.9</td><td>37.8</td><td><strong>72.6</strong></td><td>63.0</td><td>61.1</td><td>57.4</td><td>57.7</td><td><strong>76.4</strong></td><td>63.8</td><td>26.0</td><td>54.5</td><td>58.1</td><td>46.2</td></tr>
+<tr class="group-end"><th scope="row" aria-label="LiveCC + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>82.1</strong></td><td>48.2</td><td><strong>66.2</strong></td><td><strong>45.9</strong></td><td>71.4</td><td><strong>64.0</strong></td><td><strong>63.0</strong></td><td><strong>58.6</strong></td><td><strong>64.0</strong></td><td>75.3</td><td><strong>66.0</strong></td><td><strong>27.9</strong></td><td><strong>58.0</strong></td><td><strong>64.5</strong></td><td><strong>50.2</strong></td></tr>
+<tr class="group-start"><th scope="row">Proact-VL</th><td>83.2</td><td>58.7</td><td><strong>74.1</strong></td><td>51.1</td><td>70.3</td><td>69.0</td><td>67.8</td><td><strong>46.9</strong></td><td>54.1</td><td>27.2</td><td>42.7</td><td>24.2</td><td>39.6</td><td>54.2</td><td>39.3</td></tr>
+<tr class="group-end"><th scope="row" aria-label="Proact-VL + ROCD"><span class="variant-label">+ ROCD</span></th><td><strong>83.9</strong></td><td><strong>64.2</strong></td><td>73.3</td><td><strong>53.9</strong></td><td><strong>73.3</strong></td><td><strong>69.6</strong></td><td><strong>69.7</strong></td><td>45.9</td><td><strong>62.8</strong></td><td><strong>29.8</strong></td><td><strong>46.2</strong></td><td><strong>28.4</strong></td><td><strong>43.7</strong></td><td><strong>55.4</strong></td><td><strong>42.5</strong></td></tr>
+</tbody></table></div><figcaption><strong>Table 5. Closed-loop question-answering accuracy on OVO-Bench (%).</strong> ROCD improves average performance on questions about current and future events across the evaluated models. For questions about earlier events, results vary by model, with gains for LiveCC and Proact-VL and a small decrease for StreamingVLM.</figcaption>
+</figure></section>
+
+</main><footer><span>National Yang Ming Chiao Tung University</span><span>ACMLab</span></footer></body></html>
