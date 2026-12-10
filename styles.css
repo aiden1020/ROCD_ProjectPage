@@ -344,3 +344,8 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 
 /* Slightly smaller type across the research tables. */
 #results table, #ovo table { font-size: 14px; }
+
+.resource-button[href] { text-decoration: none; cursor: pointer; transition: background-color 150ms ease; }
+.resource-button[href]:hover { background: #4a4a4a; }
+.resource-button .resource-icon { display: block; width: 15px; height: 15px; object-fit: contain; filter: brightness(0) invert(1); }
+@media (max-width: 540px) { .resource-button .resource-icon { width: 14px; height: 14px; } }
